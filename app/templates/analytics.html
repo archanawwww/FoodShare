@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Impact Analytics – FoodShare{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  <div class="dashboard-header">
+    <div>
+      <h1>FoodShare Impact &amp; Analytics</h1>
+      <p>Real-time overview of meals donated, claimed, completed, and expired across categories.</p>
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" id="refreshAnalyticsBtn">Refresh Data</button>
+  </div>
+
+  <!-- Key Metrics Row -->
+  <section class="stats-row">
+    <div class="stat-card">
+      <div class="stat-card-value" id="metricMealsDonated">0</div>
+      <div class="stat-card-label">Total Meals Donated</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-value" id="metricMealsClaimed">0</div>
+      <div class="stat-card-label">Total Meals Claimed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-value" id="metricTotalListings">0</div>
+      <div class="stat-card-label">Total Food Listings</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-value" id="metricActiveDonations">0</div>
+      <div class="stat-card-label">Active Donations</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-value" id="metricExpiredListings">0</div>
+      <div class="stat-card-label">Expired Listings</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-value" id="metricMealsCompleted">0</div>
+      <div class="stat-card-label">Meals Picked Up</div>
+    </div>
+  </section>
+
+  <!-- Category Breakdown -->
+  <section class="panel">
+    <h2 class="panel-title">Food Donations by Category</h2>
+    <div id="categoryChart" class="category-chart">
+      <div class="empty-state">Loading category analytics...</div>
+    </div>
+  </section>
+
+  <!-- Recent Completed Pickups -->
+  <section class="panel">
+    <h2 class="panel-title">Recent Completed Donations</h2>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Food Item</th>
+            <th>Category</th>
+            <th>Meals</th>
+            <th>Giver</th>
+            <th>Receiver</th>
+            <th>Completed</th>
+          </tr>
+        </thead>
+        <tbody id="historyTableBody">
+          <tr><td colspan="6">Loading completed donations...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

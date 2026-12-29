@@ -1,0 +1,103 @@
+name: FoodShare CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  # ----------------------------------------------------------------------------
+  # Job 1: Automated Testing with Pytest
+  # ----------------------------------------------------------------------------
+  test:
+    name: Run Pytest Suite
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run automated Pytest suite
+        run: pytest -v
+
+  # ----------------------------------------------------------------------------
+  # Job 2: Build Docker Image & Verify Health
+  # ----------------------------------------------------------------------------
+  build:
+    name: Build & Verify Docker Image
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Build FoodShare Docker image
+        run: docker build -t foodshare:${{ github.sha }} .
+
+      - name: Smoke-test container health endpoint
+        run: |
+          docker run -d --name foodshare_ci_test -p 5000:5000 -e SECRET_KEY=ci-test-key foodshare:${{ github.sha }}
+          sleep 5
+          curl -sf http://127.0.0.1:5000/health
+          curl -sf http://127.0.0.1:5000/metrics | grep -q "foodshare_http_requests_total"
+          docker rm -f foodshare_ci_test
+
+  # ----------------------------------------------------------------------------
+  # Job 3: Deploy to AWS EC2 (only on pushes to main after tests & build pass)
+  # ----------------------------------------------------------------------------
+  deploy:
+    name: Deploy to AWS EC2
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Configure AWS credentials from GitHub Secrets
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Verify AWS IAM identity
+        run: aws sts get-caller-identity
+
+      - name: Deploy latest main branch to EC2 over SSH
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          DEPLOY_PATH: ${{ secrets.EC2_DEPLOY_PATH }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2_deploy_key
+          chmod 600 ~/.ssh/ec2_deploy_key
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/ec2_deploy_key "$EC2_USER@$EC2_HOST" DEPLOY_PATH="$DEPLOY_PATH" bash -s << 'EOF'
+            set -e
+            TARGET_DIR="${DEPLOY_PATH:-$HOME/foodshare}"
+            cd "$TARGET_DIR"
+            git pull origin main
+            docker compose up -d --build --remove-orphans
+            docker image prune -f
+            sleep 6
+            curl -sf http://127.0.0.1:5000/health
+          EOF
+
+          rm -f ~/.ssh/ec2_deploy_key

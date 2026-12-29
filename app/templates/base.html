@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}FoodShare – Surplus Food Redistribution{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('main.index') }}" class="brand">
+        <span class="brand-icon" aria-hidden="true">🌿</span>
+        <span>Food<strong>Share</strong></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="{{ url_for('main.index') }}" class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('main.analytics_page') }}" class="nav-link {% if request.endpoint == 'main.analytics_page' %}active{% endif %}">Impact Analytics</a>
+
+        {% if user %}
+          {% if user.role == 'giver' %}
+            <a href="{{ url_for('main.giver_dashboard') }}" class="nav-link {% if request.endpoint == 'main.giver_dashboard' %}active{% endif %}">Giver Dashboard</a>
+          {% else %}
+            <a href="{{ url_for('main.receiver_dashboard') }}" class="nav-link {% if request.endpoint == 'main.receiver_dashboard' %}active{% endif %}">Find Food</a>
+          {% endif %}
+          <div class="nav-user">
+            <span class="user-pill">
+              {{ user.organization_name or user.full_name }}
+              <small>({{ user.organization_type }})</small>
+            </span>
+            <button type="button" class="btn btn-outline btn-sm" id="logoutBtn">Log Out</button>
+          </div>
+        {% else %}
+          <a href="{{ url_for('main.auth_page') }}" class="btn btn-primary btn-sm">Log In / Sign Up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Main Page Content -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>FoodShare</strong> — Connecting surplus food with communities that need it.
+      </div>
+      <div class="footer-links">
+        <a href="{{ url_for('main.analytics_page') }}">Impact Analytics</a>
+        <a href="/health" target="_blank" rel="noopener">System Health</a>
+        <a href="/metrics" target="_blank" rel="noopener">Prometheus Metrics</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

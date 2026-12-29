@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Find Surplus Food – FoodShare{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  <div class="dashboard-header">
+    <div>
+      <h1>Food Receiver Dashboard</h1>
+      <p>Discover and claim available surplus food for <strong>{{ user.organization_name or user.full_name }}</strong> ({{ user.organization_type }}).</p>
+    </div>
+    <div class="tabs" style="margin: 0; min-width: 280px;">
+      <button type="button" class="tab-btn active" id="tabBrowseBtn">Available Food</button>
+      <button type="button" class="tab-btn" id="tabMyClaimsBtn">My Claimed Food</button>
+    </div>
+  </div>
+
+  <!-- Browse Available Food View -->
+  <section id="browseSection">
+    <div class="panel">
+      <form id="filterForm" class="filter-bar">
+        <div class="form-group">
+          <label for="searchInput">Search Food Name</label>
+          <input type="text" id="searchInput" class="form-control" placeholder="e.g. Biryani, Bread..." />
+        </div>
+        <div class="form-group">
+          <label for="locationFilter">Location</label>
+          <input type="text" id="locationFilter" class="form-control" placeholder="City or area..." />
+        </div>
+        <div class="form-group">
+          <label for="categoryFilter">Category</label>
+          <select id="categoryFilter" class="form-control">
+            <option value="all">All Categories</option>
+            {% for cat in categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="dietaryFilter">Veg / Non-Veg</label>
+          <select id="dietaryFilter" class="form-control">
+            <option value="">Any</option>
+            <option value="veg">Veg Only</option>
+            <option value="non-veg">Non-Veg</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="minMealsFilter">Min Meals</label>
+          <input type="number" id="minMealsFilter" class="form-control" min="1" placeholder="e.g. 10" />
+        </div>
+        <div class="form-group">
+          <label for="pricingFilter">Free / Low-Price</label>
+          <select id="pricingFilter" class="form-control">
+            <option value="">All</option>
+            <option value="free">Free Only</option>
+            <option value="low-price">Low-Price</option>
+          </select>
+        </div>
+        <div class="form-group" style="display: flex; flex-direction: row; gap: 8px;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Filter</button>
+          <button type="button" class="btn btn-outline" id="resetFiltersBtn">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="availableListingsGrid" class="cards-grid">
+      <div class="empty-state">Loading available surplus food...</div>
+    </div>
+  </section>
+
+  <!-- My Claimed Food View -->
+  <section id="myClaimsSection" style="display: none;">
+    <div id="myClaimsGrid" class="cards-grid">
+      <div class="empty-state">Loading your claimed listings...</div>
+    </div>
+  </section>
+</div>
+
+<!-- Listing Detail & Claim Modal -->
+<div class="modal-backdrop" id="listingModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="modalTitle">Food Details</h3>
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close modal">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/receiver.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}FoodShare – Reduce Food Waste, Share Meals{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="hero-badge">Sustainable Surplus Food Redistribution</span>
+      <h1>Rescue Surplus Food.<br />Nourish Communities.</h1>
+      <p>
+        FoodShare connects restaurants, hotels, marriage halls, hostels, caterers, and event
+        organisers with NGOs, shelters, and individuals so fresh surplus meals reach plates
+        instead of landfills.
+      </p>
+      <div class="hero-actions">
+        {% if user %}
+          {% if user.role == 'giver' %}
+            <a href="{{ url_for('main.giver_dashboard') }}" class="btn btn-primary btn-lg">Go to Giver Dashboard</a>
+          {% else %}
+            <a href="{{ url_for('main.receiver_dashboard') }}" class="btn btn-primary btn-lg">Browse Available Food</a>
+          {% endif %}
+        {% else %}
+          <a href="{{ url_for('main.auth_page') }}?mode=register&role=giver" class="btn btn-primary btn-lg">Donate Surplus Food</a>
+          <a href="{{ url_for('main.auth_page') }}?mode=register&role=receiver" class="btn btn-outline btn-lg">Find Available Food</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="hero-stats-card">
+      <h3>Live Platform Impact</h3>
+      <div class="mini-stats-grid">
+        <div class="mini-stat">
+          <div class="mini-stat-value" id="heroMealsDonated">0</div>
+          <div class="mini-stat-label">Meals Offered</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-value" id="heroMealsClaimed">0</div>
+          <div class="mini-stat-label">Meals Claimed</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-value" id="heroActiveDonations">0</div>
+          <div class="mini-stat-label">Active Listings</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-value" id="heroPickupsCompleted">0</div>
+          <div class="mini-stat-label">Pickups Confirmed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>How FoodShare Works</h2>
+        <p>Three simple, safe steps from surplus kitchen to community table.</p>
+      </div>
+    </div>
+    <div class="steps-grid">
+      <div class="info-card">
+        <span class="step-num">1</span>
+        <h3>List Surplus Food</h3>
+        <p>Food givers upload meal photos, quantity, dietary type, pickup deadline, and confirm food safety hygiene.</p>
+      </div>
+      <div class="info-card">
+        <span class="step-num">2</span>
+        <h3>Discover &amp; Claim Once</h3>
+        <p>Receivers filter live listings by location, veg/non-veg, meals, and pricing. Atomic transactions prevent double claims.</p>
+      </div>
+      <div class="info-card">
+        <span class="step-num">3</span>
+        <h3>Coordinate &amp; Confirm</h3>
+        <p>Private contact details unlock only after a successful claim. Givers verify pickup completion to update analytics.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background: var(--white); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>Who Uses FoodShare?</h2>
+        <p>Built for organizations and individuals working together against hunger.</p>
+      </div>
+    </div>
+    <div class="roles-grid">
+      <div class="info-card">
+        <h3>🍽️ Food Givers</h3>
+        <p>Organizations with safe surplus meals ready before pickup deadlines expire.</p>
+        <div class="role-list">
+          <span class="chip">Restaurants</span>
+          <span class="chip">Hotels</span>
+          <span class="chip">Marriage Halls</span>
+          <span class="chip">Hostels</span>
+          <span class="chip">Caterers</span>
+          <span class="chip">Event Organisers</span>
+        </div>
+      </div>
+      <div class="info-card">
+        <h3>🤝 Food Receivers</h3>
+        <p>Verified community groups and neighbors ready to collect and distribute meals.</p>
+        <div class="role-list">
+          <span class="chip">NGOs</span>
+          <span class="chip">Shelters</span>
+          <span class="chip">Individuals</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2>Live Available Surplus Food</h2>
+        <p>Unclaimed listings currently within their pickup window. Sign in as a receiver to claim.</p>
+      </div>
+      <a href="{{ url_for('main.auth_page') }}" class="btn btn-outline btn-sm">Sign In to Claim</a>
+    </div>
+    <div id="landingListingsGrid" class="cards-grid">
+      <div class="empty-state">Loading available surplus food...</div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+{% endblock %}

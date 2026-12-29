@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="FoodShare Surplus Meal">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e8f7ee"/>
+      <stop offset="100%" stop-color="#c6ebd4"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <circle cx="320" cy="185" r="105" fill="#ffffff" stroke="#16a34a" stroke-width="6"/>
+  <circle cx="320" cy="185" r="78" fill="#f0fdf4" stroke="#86efac" stroke-width="3" stroke-dasharray="8 6"/>
+  <path d="M292 195c0-28 24-52 56-56-4 32-24 56-56 56z" fill="#16a34a"/>
+  <path d="M292 195c16-12 30-26 42-40" stroke="#dcfce7" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M270 220h100" stroke="#15803d" stroke-width="6" stroke-linecap="round"/>
+  <text x="320" y="335" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="700" fill="#166534">FoodShare Fresh Surplus</text>
+</svg>

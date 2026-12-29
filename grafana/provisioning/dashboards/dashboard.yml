@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: "FoodShare Dashboards"
+    orgId: 1
+    folder: "FoodShare"
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards

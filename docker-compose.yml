@@ -1,0 +1,82 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: foodshare_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-foodshare_db}
+      POSTGRES_USER: ${POSTGRES_USER:-foodshare}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-foodshare_secure_pass}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-foodshare} -d ${POSTGRES_DB:-foodshare_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - foodshare_net
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: foodshare_web
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_ENV: production
+      SECRET_KEY: ${SECRET_KEY:-replace-with-secure-secret-key}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-5}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-foodshare}:${POSTGRES_PASSWORD:-foodshare_secure_pass}@db:5432/${POSTGRES_DB:-foodshare_db}
+    volumes:
+      - foodshare_uploads:/app/app/static/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - foodshare_net
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: foodshare_prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    depends_on:
+      - web
+    networks:
+      - foodshare_net
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: foodshare_grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-foodshare_grafana_pass}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - foodshare_net
+
+volumes:
+  postgres_data:
+  foodshare_uploads:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  foodshare_net:
+    driver: bridge

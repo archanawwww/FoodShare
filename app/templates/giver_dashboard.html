@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Food Giver Dashboard – FoodShare{% endblock %}
+
+{% block content %}
+<div class="container dashboard-shell">
+  <div class="dashboard-header">
+    <div>
+      <h1>Food Giver Dashboard</h1>
+      <p>Share surplus meals safely from <strong>{{ user.organization_name or user.full_name }}</strong> ({{ user.organization_type }}).</p>
+    </div>
+    <a href="{{ url_for('main.analytics_page') }}" class="btn btn-outline btn-sm">View Full Analytics</a>
+  </div>
+
+  <!-- Giver Summary Stats -->
+  <section class="stats-row">
+    <div class="stat-card">
+      <div class="stat-card-value" id="statPosted">0</div>
+      <div class="stat-card-label">Listings Posted</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-value" id="statActive">0</div>
+      <div class="stat-card-label">Active Donations</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-value" id="statMeals">0</div>
+      <div class="stat-card-label">Total Meals Offered</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-value" id="statCompleted">0</div>
+      <div class="stat-card-label">Pickups Confirmed</div>
+    </div>
+  </section>
+
+  <!-- Post Surplus Food Form -->
+  <section class="panel">
+    <h2 class="panel-title">Post Surplus Food</h2>
+    <form id="postFoodForm" enctype="multipart/form-data">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="foodName">Food Name *</label>
+          <input type="text" id="foodName" name="food_name" class="form-control" placeholder="e.g. Vegetable Biryani & Raita" required />
+        </div>
+
+        <div class="form-group">
+          <label for="foodCategory">Food Category *</label>
+          <select id="foodCategory" name="category" class="form-control" required>
+            {% for cat in categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="foodDescription">Description &amp; Packaging Details *</label>
+          <textarea id="foodDescription" name="description" class="form-control" rows="3" placeholder="Describe items, freshness, allergens, and how it is packed..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="dietaryType">Veg / Non-Veg *</label>
+          <select id="dietaryType" name="dietary_type" class="form-control" required>
+            <option value="veg">Veg (Vegetarian)</option>
+            <option value="non-veg">Non-Veg</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="quantity">Quantity / Containers *</label>
+          <input type="text" id="quantity" name="quantity" class="form-control" placeholder="e.g. 12 kg / 30 meal boxes" required />
+        </div>
+
+        <div class="form-group">
+          <label for="mealsCount">Estimated Number of Meals *</label>
+          <input type="number" id="mealsCount" name="meals_count" class="form-control" min="1" placeholder="e.g. 30" required />
+        </div>
+
+        <div class="form-group">
+          <label for="pickupLocation">Pickup Area / Location *</label>
+          <input type="text" id="pickupLocation" name="pickup_location" class="form-control" value="{{ user.address }}" placeholder="Neighborhood, Landmark, City" required />
+        </div>
+
+        <div class="form-group">
+          <label for="cookedAt">Cooking Date &amp; Time *</label>
+          <input type="datetime-local" id="cookedAt" class="form-control" required />
+        </div>
+
+        <div class="form-group">
+          <label for="pickupDeadline">Pickup Deadline *</label>
+          <input type="datetime-local" id="pickupDeadline" class="form-control" required />
+        </div>
+
+        <div class="form-group">
+          <label for="pricingType">Pricing Option *</label>
+          <select id="pricingType" name="pricing_type" class="form-control" required>
+            <option value="free">Free Donation</option>
+            <option value="low-price">Low-Price Option</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="priceGroup" style="display: none;">
+          <label for="priceInput">Low-Price Amount ($)</label>
+          <input type="number" id="priceInput" name="price" class="form-control" step="0.50" min="0.50" placeholder="e.g. 5.00" />
+        </div>
+
+        <div class="form-group">
+          <label for="contactName">Pickup Contact Person *</label>
+          <input type="text" id="contactName" name="contact_name" class="form-control" value="{{ user.full_name }}" required />
+        </div>
+
+        <div class="form-group">
+          <label for="contactPhone">Pickup Contact Phone *</label>
+          <input type="tel" id="contactPhone" name="contact_phone" class="form-control" value="{{ user.phone }}" required />
+        </div>
+
+        <div class="form-group full-width">
+          <label for="contactDetails">Private Pickup Instructions (Shared ONLY after claim)</label>
+          <input type="text" id="contactDetails" name="contact_details" class="form-control" placeholder="Gate number, kitchen entrance, floor, or alternate contact" />
+        </div>
+
+        <div class="form-group full-width">
+          <label for="foodImage">Food Photograph (PNG, JPG, WEBP, GIF — max 5 MB)</label>
+          <input type="file" id="foodImage" name="image" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif" />
+          <div class="image-preview-box" id="imagePreviewBox">
+            <img id="imagePreview" src="" alt="Food preview" />
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label class="checkbox-card" for="safetyConfirmed">
+            <input type="checkbox" id="safetyConfirmed" name="safety_confirmed" required />
+            <span>
+              <strong>Food Safety Confirmation (Required):</strong> I confirm that this food has been
+              stored safely under hygienic conditions, kept at safe temperature, and is suitable for donation.
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div style="margin-top: 18px;">
+        <button type="submit" class="btn btn-primary btn-lg" id="postSubmitBtn">Publish Food Donation</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Giver's Posted Listings -->
+  <section>
+    <div class="section-header">
+      <div>
+        <h2>My Food Listings</h2>
+        <p>Track claims, view receiver contact info once claimed, and confirm completed pickups.</p>
+      </div>
+      <div class="filter-pills" id="giverStatusFilter">
+        <button type="button" class="pill-btn active" data-status="all">All</button>
+        <button type="button" class="pill-btn" data-status="available">Available</button>
+        <button type="button" class="pill-btn" data-status="claimed">Claimed</button>
+        <button type="button" class="pill-btn" data-status="completed">Completed</button>
+        <button type="button" class="pill-btn" data-status="expired">Expired</button>
+      </div>
+    </div>
+
+    <div id="giverListingsGrid" class="cards-grid">
+      <div class="empty-state">Loading your listings...</div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/giver.js') }}"></script>
+{% endblock %}
