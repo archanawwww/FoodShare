@@ -23,12 +23,17 @@ FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH" \
-    FLASK_ENV=production
+    FLASK_ENV=production \
+    PORT=5000
 
 WORKDIR /app
 
-# Create a non-root user for better container security
-RUN groupadd --system foodshare \
+# Install CA certificates (needed for SSL PostgreSQL hosts like Neon/Render)
+# and create a non-root user for better container security
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system foodshare \
     && useradd --system --gid foodshare --create-home foodshare
 
 # Copy pre-installed virtual environment from the builder stage
@@ -46,9 +51,10 @@ USER foodshare
 
 EXPOSE 5000
 
-# Container healthcheck hitting Flask /health endpoint
+# Container healthcheck hitting Flask /health endpoint on configured PORT
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')" || exit 1
+    CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\", \"5000\")}/health')" || exit 1
 
 # Single worker with 4 threads keeps in-memory Prometheus metrics consistent
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1", "--threads", "4", "--access-logfile", "-", "run:app"]
+# Uses ${PORT:-5000} so Render/cloud platforms and local Docker Compose both work
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-5000} --workers 1 --threads 4 --access-logfile - run:app"]

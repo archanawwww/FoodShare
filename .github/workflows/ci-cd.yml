@@ -58,12 +58,12 @@ jobs:
           docker rm -f foodshare_ci_test
 
   # ----------------------------------------------------------------------------
-  # Job 3: Deploy to AWS EC2 (only on pushes to main after tests & build pass)
+  # Job 3: Deploy to AWS EC2 (enabled when repository variable ENABLE_EC2_DEPLOY=true)
   # ----------------------------------------------------------------------------
   deploy:
     name: Deploy to AWS EC2
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_EC2_DEPLOY == 'true'
     runs-on: ubuntu-latest
 
     steps:
